@@ -132,7 +132,7 @@ Setup instructions will be added with the first runnable code.
 
 ## Author
 
-Built by [Arslan](https://github.com/Arslan-SA).
+Built by [Arslan](https://github.com/Arslan-SA) [Arwa](https://github.com/25f2003981).
 
 ## License
 
