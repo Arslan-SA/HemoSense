@@ -51,6 +51,10 @@ app.add_middleware(
 
 app.include_router(screening.router, prefix=settings.api_v1_str)
 app.include_router(upload.router, prefix=settings.api_v1_str)
+# Canonical frontend contract (frontend/src/lib/api.ts): POST /screening,
+# POST /ocr/extract, GET/PATCH /cases — no /api prefix.
+app.include_router(screening.canonical_router)
+app.include_router(upload.ocr_router)
 
 
 @app.get("/health", tags=["health"])

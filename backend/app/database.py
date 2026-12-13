@@ -14,9 +14,9 @@ def _create_engine():
     """Create the SQLAlchemy engine.
 
     Falls back to a local SQLite file when the PostgreSQL driver
-    (psycopg2) is not installed, so the app can still import and run
+    (psycopg) is not installed, so the app can still import and run
     (tests override this with a SQLite test engine anyway). Production
-    should install psycopg2-binary and point DATABASE_URL at Postgres.
+    should install psycopg[binary] and point DATABASE_URL at Postgres.
     """
     try:
         return create_engine(
