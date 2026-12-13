@@ -213,3 +213,86 @@ def fetch_ocr_result(upload_id: str):
         result=OCRResult(**entry["result"]) if entry["result"] else None,
         needs_manual_review=entry["needs_manual_review"],
     )
+
+
+# ------------------------------------------------- canonical OCR extraction
+# POST /ocr/extract (frontend contract): runs ocr.service.process_bytes,
+# stores the document, and returns it verbatim (+ stored id).
+
+import sys as _sys
+import uuid as _uuid
+from pathlib import Path as _Path
+
+from fastapi import Depends as _Depends
+from fastapi.responses import JSONResponse as _JSONResponse
+from sqlalchemy.orm import Session as _Session
+
+from app.database import get_db as _get_db
+from app.models import OcrExtraction as _OcrExtraction
+
+REPO_ROOT = _Path(__file__).resolve().parents[3]
+MAX_OCR_BYTES = 20 * 1024 * 1024  # ocr/service.py MAX_UPLOAD_BYTES
+_INVALID_OCR_CODES = {"invalid_file", "file_not_found", "empty_file", "file_too_large"}
+
+
+def get_ocr_processor():
+    """Return ocr.service.process_bytes (lazy; tests override this)."""
+    if str(REPO_ROOT) not in _sys.path:
+        _sys.path.insert(0, str(REPO_ROOT))
+    from ocr.service import process_bytes
+
+    return process_bytes
+
+
+def _failed_doc(filename: str, code: str, message: str) -> dict:
+    return {
+        "status": "failed", "parameters": {},
+        "missing_parameters": [
+            "haemoglobin", "rbc", "pcv", "mcv", "mch", "mchc", "rdw", "tlc", "platelet_count",
+        ],
+        "review_required": True,
+        "warnings": [{"code": code, "message": message}],
+        "issues": [], "source": {"file": filename}, "message": message,
+    }
+
+
+ocr_router = APIRouter(tags=["upload"])
+
+
+@ocr_router.post("/ocr/extract", tags=["upload"], summary="Extract CBC values from a report (OCR)")
+async def extract_report(
+    file: UploadFile = File(...),
+    db: _Session = _Depends(_get_db),
+    processor=_Depends(get_ocr_processor),
+):
+    data = await file.read()
+    filename = file.filename or "upload"
+    if len(data) > MAX_OCR_BYTES:
+        return _JSONResponse(status_code=413, content=_failed_doc(filename, "file_too_large", "Uploaded file exceeds the 20 MB limit."))
+    try:
+        result = processor(filename, data)
+    except ImportError:
+        return _JSONResponse(status_code=503, content=_failed_doc(filename, "ocr_unavailable", "OCR service is not installed on the backend."))
+
+    source = result.get("source") or {}
+    extraction = _OcrExtraction(
+        id=str(_uuid.uuid4()),
+        file_name=filename,
+        file_type=source.get("file_type"),
+        status=result.get("status", "failed"),
+        parameters=result.get("parameters") or {},
+        missing_parameters=result.get("missing_parameters") or [],
+        review_required=bool(result.get("review_required", True)),
+        warnings=result.get("warnings") or [],
+        issues=result.get("issues") or [],
+        source=source,
+        message=result.get("message", ""),
+    )
+    db.add(extraction)
+    db.commit()
+    result = {**result, "id": extraction.id}
+
+    warnings = result.get("warnings") or []
+    if result.get("status") == "failed" and warnings and warnings[0].get("code") in _INVALID_OCR_CODES:
+        return _JSONResponse(status_code=400, content=result)
+    return result

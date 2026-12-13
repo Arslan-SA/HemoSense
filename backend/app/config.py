@@ -6,7 +6,7 @@ from pydantic_settings import BaseSettings
 
 
 class Settings(BaseSettings):
-    database_url: str = "postgresql+psycopg2://hemosense:hemosense@localhost:5432/hemosense"
+    database_url: str = "postgresql+psycopg://hemosense:hemosense@localhost:5432/hemosense"
     model_path: str = "ml/models/anaemia_model.pkl"
     api_v1_str: str = "/api"
     secret_key: str = "change-me-in-production"
