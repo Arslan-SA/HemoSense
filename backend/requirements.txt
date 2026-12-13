@@ -2,7 +2,7 @@
 fastapi
 uvicorn[standard]
 sqlalchemy
-psycopg[binary]  # PostgreSQL driver for Python 3.14+ (has pre-built wheels)
+psycopg[binary]  # PostgreSQL driver for Python 3.14+ (issue #5: has pre-built wheels)
 alembic
 pydantic
 pydantic-settings

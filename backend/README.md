@@ -7,6 +7,12 @@ FastAPI backend for AI-assisted anaemia screening from Complete Blood Count (CBC
 - `GET /health` — backend status
 - `POST /api/screening` — manual CBC screening using WHO 2024 haemoglobin rules
 - `POST /api/upload` — report file upload (PDF, JPG, JPEG, PNG) with validation and safe temp storage, pending OCR extraction
+- Canonical frontend contract (no `/api` prefix, matching `frontend/src/lib/api.ts`):
+  - `POST /screening` — `{values: {<9 CBC keys>: {value, unit}}, patient: {age, sex, pregnant, smoking, altitude_m}}` → frontend `ScreeningResult`; persisted as Patient + CBCReport + ScreeningResult. Rules delegated to `ml/src/screening.py` (profiles outside its scope → `severity: "not_evaluated"`, null cutoff). Set `VITE_USE_MOCK=false` to use it.
+  - `POST /ocr/extract` — multipart `file` → stored OCR document from `ocr.service.process_bytes` (400 invalid, 413 >20 MB, 503 if the OCR stack is not installed)
+  - `GET /cases`, `GET /cases/{id}`, `PATCH /cases/{id}` (`{notes, reviewStatus}`) — clinician dashboard queue with per-patient Hb/MCV history
+
+> Known discrepancy: legacy `/api/screening` severity bands in `app/screening.py` (mild ≥10, severe <7) differ from `ml/src/screening.py` (mild ≥11, moderate ≥8, severe <8) which the canonical endpoint uses. Aligning the legacy endpoint is left as a follow-up; its tests encode the old bands.
 - Swagger UI at `/docs` and ReDoc at `/redoc`
 - CORS configured for the React frontend
 - SQLAlchemy models + Alembic migrations for PostgreSQL
