@@ -586,6 +586,40 @@ class TestCBCParser(unittest.TestCase):
 
         self.assertEqual(result["parameters"]["tlc"]["value"], 5.0)
 
+    def test_attached_high_low_flags_are_ignored(self):
+        for raw, expected in (("15H", 15.0), ("9.5L", 9.5)):
+            with self.subTest(raw=raw):
+                result = parse_cbc({
+                    "extracted_lines": self.make_row(
+                        "Haemoglobin", raw, "g/dL", y=100
+                    )
+                })
+
+                self.assertEqual(
+                    result["parameters"]["haemoglobin"]["value"],
+                    expected,
+                )
+
+    def test_wide_page_right_aligned_result_column(self):
+        result = parse_cbc({
+            "extracted_lines": [
+                {"text": "RESULT", "confidence": 0.99, "page": 1,
+                 "bounding_box": [880, 180, 960, 195]},
+                {"text": "UNIT", "confidence": 0.99, "page": 1,
+                 "bounding_box": [1080, 180, 1140, 195]},
+                {"text": "Haemoglobin", "confidence": 0.99, "page": 1,
+                 "bounding_box": [40, 220, 150, 235]},
+                {"text": "15.0", "confidence": 0.99, "page": 1,
+                 "bounding_box": [900, 220, 950, 235]},
+                {"text": "g/dL", "confidence": 0.99, "page": 1,
+                 "bounding_box": [1090, 220, 1140, 235]},
+            ]
+        })
+
+        parameter = result["parameters"]["haemoglobin"]
+        self.assertEqual(parameter["value"], 15.0)
+        self.assertEqual(parameter["unit"], "g/dL")
+
     def test_page_number_is_preserved(self):
         result = parse_cbc({
             "extracted_lines": self.make_row(
