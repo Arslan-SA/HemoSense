@@ -1,0 +1,187 @@
+{
+    "status": "review_required",
+    "parameters": {
+        "haemoglobin": {
+            "value": 15.0,
+            "unit": "g/dL",
+            "confidence": 0.9998,
+            "label_confidence": 0.9998281002044678,
+            "value_confidence": 0.999994158744812,
+            "source_text": "Haemoglobin 15",
+            "page": 1,
+            "label_text": "Haemoglobin",
+            "value_text": "15",
+            "bounding_box": [
+                249.0,
+                219.0,
+                269.0,
+                237.0
+            ],
+            "flags": []
+        },
+        "tlc": {
+            "value": 5000.0,
+            "unit": "/cumm",
+            "confidence": 0.9999,
+            "label_confidence": 0.9999235272407532,
+            "value_confidence": 0.9999892711639404,
+            "source_text": "Total Leucocyte Count 5000",
+            "page": 1,
+            "label_text": "Total Leucocyte Count",
+            "value_text": "5000",
+            "bounding_box": [
+                250.0,
+                237.0,
+                281.0,
+                253.0
+            ],
+            "flags": []
+        },
+        "rbc": {
+            "value": 5.0,
+            "unit": null,
+            "confidence": 1.0,
+            "label_confidence": 0.9999663829803467,
+            "value_confidence": 0.9999831914901733,
+            "source_text": "RBC Count 5",
+            "page": 1,
+            "label_text": "RBC Count",
+            "value_text": "5",
+            "bounding_box": [
+                257.0,
+                451.0,
+                269.0,
+                466.0
+            ],
+            "flags": [
+                "unit_missing"
+            ]
+        },
+        "mcv": {
+            "value": 80.0,
+            "unit": "fL",
+            "confidence": 0.9977,
+            "label_confidence": 0.9977238774299622,
+            "value_confidence": 0.9999591708183289,
+            "source_text": "MCV 80.00",
+            "page": 1,
+            "label_text": "MCV",
+            "value_text": "80.00",
+            "bounding_box": [
+                256.0,
+                473.0,
+                291.0,
+                488.0
+            ],
+            "flags": []
+        },
+        "mch": {
+            "value": 30.0,
+            "unit": "pg",
+            "confidence": 0.9998,
+            "label_confidence": 0.999783992767334,
+            "value_confidence": 0.9999116659164429,
+            "source_text": "MCH 30.00",
+            "page": 1,
+            "label_text": "MCH",
+            "value_text": "30.00",
+            "bounding_box": [
+                256.0,
+                488.0,
+                290.0,
+                503.0
+            ],
+            "flags": []
+        },
+        "mchc": {
+            "value": 37.5,
+            "unit": "g/dL",
+            "confidence": 0.9996,
+            "label_confidence": 0.9995940923690796,
+            "value_confidence": 0.999626636505127,
+            "source_text": "MCHC 37.50",
+            "page": 1,
+            "label_text": "MCHC",
+            "value_text": "37.50",
+            "bounding_box": [
+                255.0,
+                503.0,
+                290.0,
+                519.0
+            ],
+            "flags": []
+        },
+        "pcv": {
+            "value": 40.0,
+            "unit": "%",
+            "confidence": 0.9995,
+            "label_confidence": 0.9994565844535828,
+            "value_confidence": 0.9999837279319763,
+            "source_text": "Hct 40",
+            "page": 1,
+            "label_text": "Hct",
+            "value_text": "40",
+            "bounding_box": [
+                255.0,
+                519.0,
+                275.0,
+                535.0
+            ],
+            "flags": []
+        },
+        "rdw": {
+            "value": 12.0,
+            "unit": "%",
+            "confidence": 0.9997,
+            "label_confidence": 0.999743640422821,
+            "value_confidence": 0.9999915361404419,
+            "source_text": "RDW-CV 12",
+            "page": 1,
+            "label_text": "RDW-CV",
+            "value_text": "12",
+            "bounding_box": [
+                256.0,
+                536.0,
+                273.0,
+                550.0
+            ],
+            "flags": []
+        },
+        "platelet_count": {
+            "value": 300000.0,
+            "unit": "/cumm",
+            "confidence": 0.9999,
+            "label_confidence": 0.9999728202819824,
+            "value_confidence": 0.9999491572380066,
+            "source_text": "Platelet Count 300000",
+            "page": 1,
+            "label_text": "Platelet Count",
+            "value_text": "300000",
+            "bounding_box": [
+                255.0,
+                584.0,
+                296.0,
+                600.0
+            ],
+            "flags": []
+        }
+    },
+    "missing_parameters": [],
+    "review_required": true,
+    "warnings": [
+        {
+            "code": "unit_not_found",
+            "message": "No unit was found for this value; confirm it before use.",
+            "parameter": "rbc",
+            "page": 1
+        }
+    ],
+    "issues": [],
+    "source": {
+        "file": "sample.png",
+        "file_type": "png",
+        "total_pages": 1,
+        "total_lines": 115
+    },
+    "message": "OCR extraction is not a medical interpretation. Review and confirm all values before screening."
+}
