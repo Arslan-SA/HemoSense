@@ -1,0 +1,15 @@
+# HemoSense backend dependencies
+fastapi
+uvicorn[standard]
+sqlalchemy
+psycopg2-binary  # required for PostgreSQL in production; omitted here if unavailable
+alembic
+pydantic
+pydantic-settings
+python-dotenv
+python-multipart
+pillow
+
+# Testing
+pytest
+httpx
