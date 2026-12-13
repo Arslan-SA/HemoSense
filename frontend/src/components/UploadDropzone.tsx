@@ -38,10 +38,10 @@ export default function UploadDropzone({
         setDragging(false)
         pick(event.dataTransfer.files)
       }}
-      className={`rounded-2xl border-2 border-dashed p-6 transition sm:p-8 ${
+      className={`relative border border-dashed p-6 transition sm:p-8 ${
         dragging
-          ? "border-teal-500 bg-teal-50/70"
-          : "border-slate-300 bg-slate-50/60"
+          ? "border-[#ff4d00] bg-[rgba(255,77,0,0.08)]"
+          : "border-[rgba(230,230,230,0.22)] bg-black/50 hover:border-[rgba(230,230,230,0.35)]"
       }`}
     >
       <input
@@ -59,21 +59,21 @@ export default function UploadDropzone({
 
       {file ? (
         <div className="flex flex-col items-center gap-4 text-center">
-          <span className="rounded-2xl bg-teal-100 p-3 text-teal-700">
-            <FileText size={28} aria-hidden="true" />
+          <span className="border border-[rgba(255,77,0,0.45)] bg-[rgba(255,77,0,0.12)] p-3 text-[#ff8a3d]">
+            <FileText size={26} aria-hidden="true" />
           </span>
           <div>
-            <p className="break-all text-sm font-semibold text-slate-900">
+            <p className="break-all text-sm font-semibold text-[#e6e6e6]">
               {file.name}
             </p>
-            <p className="mt-0.5 text-xs text-slate-500">
-              {formatFileSize(file.size)} · ready to extract
+            <p className="mt-1 font-mono text-xs text-[#8a8a8e]">
+              {formatFileSize(file.size)} · READY FOR PADDLEOCR EXTRACTION
             </p>
           </div>
-          <div className="flex flex-wrap items-center justify-center gap-2">
+          <div className="flex flex-wrap items-center justify-center gap-2.5">
             <label
               htmlFor={inputId}
-              className="cursor-pointer rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition hover:border-slate-300 hover:text-slate-900"
+              className="arcade-metal cursor-pointer px-3.5 py-2 font-mono text-xs font-semibold uppercase tracking-wider"
             >
               Replace file
             </label>
@@ -84,9 +84,9 @@ export default function UploadDropzone({
                 onFile(null)
                 inputRef.current?.focus()
               }}
-              className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 border border-[rgba(230,230,230,0.12)] px-3.5 py-2 font-mono text-xs font-medium uppercase tracking-wider text-[#8a8a8e] transition hover:border-[rgba(230,230,230,0.28)] hover:text-[#e6e6e6] disabled:opacity-50"
             >
-              <X size={15} aria-hidden="true" />
+              <X size={14} aria-hidden="true" />
               Remove
             </button>
           </div>
@@ -98,19 +98,19 @@ export default function UploadDropzone({
             disabled ? "pointer-events-none opacity-60" : ""
           }`}
         >
-          <span className="rounded-2xl bg-teal-100 p-3 text-teal-700">
-            <UploadCloud size={28} aria-hidden="true" />
+          <span className="border border-[rgba(255,77,0,0.4)] bg-[rgba(255,77,0,0.1)] p-3 text-[#ff8a3d]">
+            <UploadCloud size={26} aria-hidden="true" />
           </span>
           <span>
-            <span className="block text-sm font-semibold text-slate-900">
+            <span className="block text-sm font-semibold text-[#e6e6e6]">
               Drop a CBC report here, or browse
             </span>
-            <span className="mt-1 block text-xs text-slate-500">
-              PNG, JPG, or PDF · up to 20 MB
+            <span className="mt-1 block font-mono text-xs text-[#8a8a8e]">
+              PNG · JPG · PDF · MAX 20 MB · MULTI-PAGE SUPPORTED
             </span>
           </span>
-          <span className="rounded-lg bg-teal-600 px-3.5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-700">
-            Choose file
+          <span className="arcade-metal mt-1 px-4 py-2 font-mono text-xs font-semibold uppercase tracking-wider text-[#e6e6e6]">
+            Select file
           </span>
         </label>
       )}
