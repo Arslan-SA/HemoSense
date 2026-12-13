@@ -1,0 +1,15 @@
+# HemoSense backend dependencies
+fastapi
+uvicorn[standard]
+sqlalchemy
+psycopg[binary]  # PostgreSQL driver for Python 3.14+ (has pre-built wheels)
+alembic
+pydantic
+pydantic-settings
+python-dotenv
+python-multipart
+pillow
+
+# Testing
+pytest
+httpx
