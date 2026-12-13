@@ -143,6 +143,9 @@ RANGE_PATTERN = re.compile(
     re.IGNORECASE,
 )
 
+# Report flags such as ``15H`` / ``9L`` are not part of the number.
+FLAG_PATTERN = re.compile(r"(?<=\d)[HL]\b")
+
 UNIT_PREFIX = (
     r"(?:g|mg|gm|mcg|ug|ng|mmol|umol|miu|iu|u|mm|cells?|million|mil"
     r"|lakhs?|thou|thousand|x?10\^?\d+|fl|pg|%)"
@@ -322,6 +325,7 @@ def _strip_noise(text: str) -> str:
     cleaned = DATE_PATTERN.sub(" ", text)
     cleaned = TIME_PATTERN.sub(" ", cleaned)
     cleaned = RANGE_PATTERN.sub(" ", cleaned)
+    cleaned = FLAG_PATTERN.sub(" ", cleaned)
     return cleaned
 
 
@@ -503,10 +507,20 @@ def _select_value(
         if not _same_row(label_box, candidate_box):
             continue
 
-        # Values must be to the right of the label.
+        in_result = (
+            _in_x_range(candidate_box, result_column)
+            if result_column else False
+        )
+        in_reference = (
+            _in_x_range(candidate_box, reference_column)
+            if reference_column else False
+        )
+
+        # Values must be to the right of the label. If the report has a
+        # detected RESULT column, trust it even on very wide pages.
         gap = candidate_box[0] - label_box[2]
 
-        if gap < -15 or gap > max_gap:
+        if gap < -15 or (gap > max_gap and not in_result):
             continue
 
         candidates.append({
@@ -515,14 +529,8 @@ def _select_value(
             "unit": _unit_in_line(text, matches[0]),
             "line": line,
             "gap": gap,
-            "in_result": (
-                _in_x_range(candidate_box, result_column)
-                if result_column else False
-            ),
-            "in_reference": (
-                _in_x_range(candidate_box, reference_column)
-                if reference_column else False
-            ),
+            "in_result": in_result,
+            "in_reference": in_reference,
         })
 
     if not candidates:
