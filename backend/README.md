@@ -124,6 +124,60 @@ file: <PDF, JPG, JPEG or PNG, max 10 MB>
 
 Returns an `upload_id` with `ocr_status: pending`. The OCR module (separate team) will populate structured OCR results; the frontend displays them for user confirmation before screening.
 
+#### OCR module submits results
+
+```http
+POST /api/upload/{upload_id}/ocr
+Content-Type: application/json
+
+{
+  "upload_id": "<uuid from POST /api/upload>",
+  "result": {
+    "patient": {
+      "age": {"value": 30, "confidence": 0.99, "missing": false},
+      "sex": {"value": 0, "confidence": 0.98, "missing": false}
+    },
+    "cbc": {
+      "haemoglobin_g_dl": {"value": 14.0, "confidence": 0.95, "missing": false},
+      "rbc_million_per_ul": {"value": 4.8, "confidence": 0.90}
+    },
+    "overall_confidence": 0.95,
+    "needs_manual_review": false
+  }
+}
+```
+
+Called by the OCR module (separate team). PaddleOCR is NOT implemented here.
+
+#### Frontend fetches OCR results for confirmation
+
+```http
+GET /api/upload/{upload_id}/ocr
+```
+
+Returns the stored OCR results so the frontend can display extracted values
+(with confidence scores, missing-value indicators and review warnings) for
+user confirmation before screening.
+
+#### OCR-confirmed screening
+
+```http
+POST /api/screening/ocr-confirmed
+Content-Type: application/json
+
+{
+  "upload_id": "<uuid>",
+  "age": 30,
+  "sex": "male",
+  "pregnant": false,
+  "haemoglobin_g_dl": 14.0,
+  ...
+}
+```
+
+Called by the frontend after the user confirms OCR-extracted values. Reuses
+the same WHO 2024 haemoglobin rules as `POST /api/screening`.
+
 ### Health
 
 ```http
@@ -146,8 +200,8 @@ backend/
 │   ├── screening.py       # WHO 2024 screen_haemoglobin() logic
 │   └── routers/
 │       ├── __init__.py
-│       ├── screening.py   # POST /api/screening
-│       └── upload.py      # POST /api/upload
+│       ├── screening.py   # POST /api/screening, POST /api/screening/ocr-confirmed
+│       └── upload.py      # POST /api/upload, POST/GET /api/upload/{id}/ocr
 ├── alembic/               # Alembic migrations
 ├── alembic.ini
 ├── tests/

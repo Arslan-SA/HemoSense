@@ -199,3 +199,61 @@ class OCRResult(BaseModel):
         default=False,
         description="True if any value falls below the review threshold",
     )
+
+
+# ------------------------------------------------------------- ocr submit -
+
+
+class OCRSubmissionRequest(BaseModel):
+    """Request body for the OCR module to submit extracted results for an
+    uploaded report. Sent by the OCR team's module, not by the frontend."""
+
+    upload_id: str = Field(..., description="Upload ID returned by POST /api/upload")
+    result: OCRResult = Field(..., description="Structured OCR extraction output")
+
+
+class OCRFetchResponse(BaseModel):
+    """Response returned to the frontend so it can display extracted values
+    for user confirmation before screening."""
+
+    upload_id: str
+    ocr_status: str  # "pending" | "completed" | "failed"
+    result: Optional[OCRResult] = None
+    needs_manual_review: bool = False
+
+
+# --------------------------------------------------------- ocr confirmed -
+
+
+class OCRConfirmedScreeningRequest(BaseModel):
+    """Request body sent by the frontend after the user has confirmed (or
+    corrected) OCR-extracted values. Fields mirror ScreeningRequest but are
+    sourced from OCR output plus user confirmation."""
+
+    upload_id: str = Field(..., description="Upload ID the values came from")
+    age: conint(ge=0, le=120) = Field(..., description="Patient age in years")
+    sex: str = Field(..., description="male or female")
+    pregnant: bool = Field(default=False, description="Is the patient pregnant?")
+    haemoglobin_g_dl: condecimal(ge=0, le=30) = Field(
+        ..., description="Haemoglobin (g/dL)"
+    )
+    rbc_million_per_ul: Optional[condecimal(ge=0, le=100)] = Field(
+        None, description="RBC count (million/µL)"
+    )
+    pcv_percent: Optional[condecimal(ge=0, le=80)] = Field(
+        None, description="Packed cell volume (%)"
+    )
+    mcv_fl: Optional[condecimal(ge=0, le=200)] = Field(None, description="MCV (fL)")
+    mch_pg: Optional[condecimal(ge=0, le=60)] = Field(None, description="MCH (pg)")
+    mchc_g_dl: Optional[condecimal(ge=0, le=60)] = Field(
+        None, description="MCHC (g/dL)"
+    )
+    rdw_percent: Optional[condecimal(ge=0, le=100)] = Field(
+        None, description="RDW (%)"
+    )
+    tlc_per_ul: Optional[condecimal(ge=0, le=200)] = Field(
+        None, description="TLC / WBC count (per µL)"
+    )
+    platelets_per_ul: Optional[condecimal(ge=0, le=2000)] = Field(
+        None, description="Platelet count (per µL)"
+    )

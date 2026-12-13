@@ -1,5 +1,7 @@
 """HemoSense FastAPI application."""
 
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -7,12 +9,26 @@ from app.config import settings
 from app.database import Base, engine
 from app.routers import screening, upload
 
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """Application lifespan: initialise database tables on startup."""
+    try:
+        Base.metadata.create_all(bind=engine)
+    except Exception:  # pragma: no cover - database may not be reachable yet
+        # Defer to Alembic in environments where Postgres isn't available at
+        # import time (e.g. during CI/test where a test engine is used).
+        pass
+    yield
+
+
 app = FastAPI(
     title="HemoSense API",
     description="Backend for AI-assisted anaemia screening from CBC reports.",
     version="0.1.0",
     docs_url="/docs",
     redoc_url="/redoc",
+    lifespan=lifespan,
 )
 
 # CORS — configured for the React frontend (Vite dev server by default).
@@ -45,15 +61,3 @@ def health():
         "service": "hemosense-backend",
         "version": "0.1.0",
     }
-
-
-# Create tables on startup for local development. In production, manage the
-# schema with Alembic migrations (`alembic upgrade head`) instead.
-@app.on_event("startup")
-def _init_db():
-    try:
-        Base.metadata.create_all(bind=engine)
-    except Exception:  # pragma: no cover - database may not be reachable yet
-        # Defer to Alembic in environments where Postgres isn't available at
-        # import time (e.g. during CI/test where a test engine is used).
-        pass

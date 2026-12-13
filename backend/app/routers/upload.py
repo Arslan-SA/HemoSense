@@ -19,11 +19,23 @@ from typing import Optional
 from fastapi import APIRouter, File, HTTPException, UploadFile, status
 from PIL import Image, UnidentifiedImageError
 
+from app.schemas import (
+    OCRFetchResponse,
+    OCRResult,
+    OCRSubmissionRequest,
+)
+
 router = APIRouter()
 
 ALLOWED_EXTENSIONS = {".pdf", ".jpg", ".jpeg", ".png"}
 MAX_FILE_SIZE = 10 * 1024 * 1024  # 10 MB
 UPLOAD_DIR = Path(tempfile.gettempdir()) / "hemosense_uploads"
+
+# In-memory store for OCR results keyed by upload_id.
+# The OCR module (separate team) writes here via POST /api/upload/{id}/ocr,
+# and the frontend reads here via GET /api/upload/{id}/ocr to display values
+# for user confirmation before screening.
+ocr_results_store: dict[str, dict] = {}
 
 
 def _ensure_upload_dir() -> Path:
@@ -102,7 +114,7 @@ async def upload_report(file: UploadFile = File(...)):
     # 4. Size limit
     if size_bytes > MAX_FILE_SIZE:
         raise HTTPException(
-            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            status_code=status.HTTP_413_CONTENT_TOO_LARGE,
             detail=(
                 f"File too large ({size_bytes} bytes). Maximum is "
                 f"{MAX_FILE_SIZE} bytes."
@@ -122,6 +134,14 @@ async def upload_report(file: UploadFile = File(...)):
     stored_path = UPLOAD_DIR / safe_name
     stored_path.write_bytes(content)
 
+    # Register pending OCR entry in the store
+    ocr_results_store[upload_id] = {
+        "upload_id": upload_id,
+        "ocr_status": "pending",
+        "result": None,
+        "needs_manual_review": False,
+    }
+
     return {
         "upload_id": upload_id,
         "filename": filename,
@@ -136,3 +156,60 @@ async def upload_report(file: UploadFile = File(...)):
             "confirmation before screening."
         ),
     }
+
+
+@router.post(
+    "/upload/{upload_id}/ocr",
+    tags=["upload"],
+    summary="OCR module submits structured extraction results",
+)
+def submit_ocr_result(upload_id: str, submission: OCRSubmissionRequest):
+    """Accept structured OCR output from the (separately developed) OCR
+    module. The frontend will later fetch this via GET /api/upload/{id}/ocr
+    to display extracted values for user confirmation before screening.
+
+    PaddleOCR / extraction logic is NOT implemented here.
+    """
+    if upload_id not in ocr_results_store:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Upload ID '{upload_id}' not found.",
+        )
+
+    ocr_results_store[upload_id] = {
+        "upload_id": upload_id,
+        "ocr_status": "completed",
+        "result": submission.result.model_dump(),
+        "needs_manual_review": submission.result.needs_manual_review,
+    }
+
+    return {
+        "upload_id": upload_id,
+        "ocr_status": "completed",
+        "message": "OCR results stored. Frontend can fetch them for user confirmation.",
+    }
+
+
+@router.get(
+    "/upload/{upload_id}/ocr",
+    response_model=OCRFetchResponse,
+    tags=["upload"],
+    summary="Frontend fetches OCR results for user confirmation",
+)
+def fetch_ocr_result(upload_id: str):
+    """Return stored OCR results for an upload so the frontend can display
+    extracted values (with confidence scores, missing-value indicators and
+    review warnings) for user confirmation before screening."""
+    entry = ocr_results_store.get(upload_id)
+    if entry is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Upload ID '{upload_id}' not found.",
+        )
+
+    return OCRFetchResponse(
+        upload_id=entry["upload_id"],
+        ocr_status=entry["ocr_status"],
+        result=OCRResult(**entry["result"]) if entry["result"] else None,
+        needs_manual_review=entry["needs_manual_review"],
+    )
