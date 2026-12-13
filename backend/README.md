@@ -50,7 +50,7 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-> `psycopg2-binary` is required to connect to PostgreSQL. If you only want to run the tests (which use SQLite), you can install the rest without it.
+> `psycopg[binary]` is required to connect to PostgreSQL. If you only want to run the tests (which use SQLite), you can install the rest without it.
 
 ### 3. Environment variables
 
@@ -64,7 +64,7 @@ Edit `.env`:
 
 | Variable | Example | Notes |
 |---|---|---|
-| `DATABASE_URL` | `postgresql+psycopg2://hemosense:hemosense@localhost:5432/hemosense` | PostgreSQL connection string |
+| `DATABASE_URL` | `postgresql+psycopg://hemosense:hemosense@localhost:5432/hemosense` | PostgreSQL connection string |
 | `CORS_ORIGINS` | `http://localhost:5173` | Comma-separated frontend origins |
 | `SECRET_KEY` | `change-me-in-production` | Change in production |
 
