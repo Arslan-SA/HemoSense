@@ -1,5 +1,6 @@
 import { createContext } from "react"
 import type {
+  ClinicianCaseRecord,
   ConfirmedValues,
   OcrResult,
   PatientDetails,
@@ -11,10 +12,14 @@ export interface ReportContextValue {
   confirmedValues: ConfirmedValues | null
   patient: PatientDetails | null
   screening: ScreeningResult | null
+  cases: ClinicianCaseRecord[]
   setOcrResult: (result: OcrResult | null) => void
   setConfirmedValues: (values: ConfirmedValues | null) => void
   setPatient: (patient: PatientDetails | null) => void
   setScreening: (result: ScreeningResult | null) => void
+  saveCurrentToDashboard: () => string | null
+  updateCaseNote: (caseId: string, notes: string) => void
+  toggleCaseReviewed: (caseId: string) => void
   reset: () => void
 }
 

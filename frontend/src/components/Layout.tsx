@@ -1,75 +1,50 @@
-import { Activity, RotateCcw, ShieldAlert } from "lucide-react"
-import { Link, useNavigate } from "react-router-dom"
 import type { ReactNode } from "react"
-import { useReport } from "../context/useReport"
+import StepStepper from "./StepStepper"
+import TopNav from "./TopNav"
 
 export default function Layout({ children }: { children: ReactNode }) {
-  const navigate = useNavigate()
-  const { reset } = useReport()
-
-  function startOver() {
-    reset()
-    navigate("/")
-  }
-
   return (
-    <div className="flex min-h-screen flex-col">
-      <div className="border-b border-amber-200 bg-amber-50">
-        <div className="mx-auto flex max-w-5xl items-start gap-2 px-4 py-2.5 text-xs text-amber-900 sm:items-center">
-          <ShieldAlert
-            size={15}
-            className="mt-0.5 shrink-0 sm:mt-0"
-            aria-hidden="true"
-          />
-          <p>
-            <span className="font-semibold">Research prototype.</span> Not a
-            medical device. Extracted values and screening output must be
-            reviewed by a clinician.
-          </p>
-        </div>
+    <div className="relative flex min-h-screen flex-col bg-black text-[#c4c4c4]">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:border focus:border-[#ff4d00] focus:bg-black focus:px-3 focus:py-2 focus:font-mono focus:text-xs focus:text-white"
+      >
+        Skip to main content
+      </a>
+
+      {/* Background vertical grid lines & subtle film grain */}
+      <div className="hs-vrules" aria-hidden="true">
+        <span />
+        <span />
+        <span />
+        <span />
+        <span />
+        <span />
       </div>
+      <div className="hs-grain" aria-hidden="true" />
 
-      <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/90 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4">
-          <Link
-            to="/"
-            className="flex items-center gap-2.5 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-2"
-          >
-            <span className="rounded-xl bg-teal-600 p-2 text-white shadow-sm">
-              <Activity size={20} aria-hidden="true" />
-            </span>
-            <span className="leading-tight">
-              <span className="block text-base font-semibold tracking-tight text-slate-900">
-                HemoSense
-              </span>
-              <span className="hidden text-xs text-slate-500 sm:block">
-                CBC screening support
-              </span>
-            </span>
-          </Link>
+      <TopNav />
 
-          <button
-            type="button"
-            onClick={startOver}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-600 transition hover:border-slate-300 hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-2"
-          >
-            <RotateCcw size={15} aria-hidden="true" />
-            Start over
-          </button>
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="relative z-10 flex-1 outline-none"
+      >
+        <div className="mx-auto max-w-[82.5rem] px-4 py-8 sm:py-10">
+          <StepStepper />
+          {children}
         </div>
-      </header>
-
-      <main className="flex-1">
-        <div className="mx-auto max-w-5xl px-4 py-8 sm:py-12">{children}</div>
       </main>
 
-      <footer className="border-t border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-5xl flex-col gap-2 px-4 py-6 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
+      <footer className="relative z-10 border-t border-[rgba(230,230,230,0.1)] bg-[#050506]/90">
+        <div className="mx-auto flex max-w-[82.5rem] flex-col gap-3 px-4 py-6 font-mono text-[11px] text-[#8a8a8e] sm:flex-row sm:items-center sm:justify-between">
           <p>
-            HemoSense is a research prototype for report digitisation and
-            screening support.
+            HEMOSENSE // Research prototype for CBC report digitisation &amp;
+            screening support. Session-only memory.
           </p>
-          <p>Not for diagnosis or treatment decisions.</p>
+          <p className="text-[#c4c4c4]">
+            Not for clinical diagnosis or treatment decisions.
+          </p>
         </div>
       </footer>
     </div>

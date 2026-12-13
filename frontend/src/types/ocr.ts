@@ -1,5 +1,6 @@
 /**
- * Types mirroring the OCR contract documented in `ocr/README.md`.
+ * Types mirroring the OCR contract documented in `ocr/README.md`
+ * and the screening/ML contract documented in `README.md` and `ml/src/screening.py`.
  * Keep this file as the single source of truth for the backend payload shape.
  */
 
@@ -21,25 +22,73 @@ export interface ParameterMeta {
   label: string
   short: string
   hint: string
+  unitOptions: string[]
+  referenceHint: string
 }
 
 export const PARAMETER_META: Record<ParameterKey, ParameterMeta> = {
-  haemoglobin: { label: "Haemoglobin", short: "Hb", hint: "g/dL" },
-  rbc: { label: "Red blood cells", short: "RBC", hint: "million/µL" },
-  pcv: { label: "Packed cell volume", short: "PCV", hint: "%" },
-  mcv: { label: "Mean corpuscular volume", short: "MCV", hint: "fL" },
-  mch: { label: "Mean corpuscular haemoglobin", short: "MCH", hint: "pg" },
+  haemoglobin: {
+    label: "Haemoglobin",
+    short: "Hb",
+    hint: "g/dL",
+    unitOptions: ["g/dL", "g/L", "gm%"],
+    referenceHint: "12.0–17.5 g/dL",
+  },
+  rbc: {
+    label: "Red blood cells",
+    short: "RBC",
+    hint: "million/µL",
+    unitOptions: ["million/µL", "10^6/µL", "10^12/L", "mill/cumm"],
+    referenceHint: "4.0–5.9 million/µL",
+  },
+  pcv: {
+    label: "Packed cell volume",
+    short: "PCV",
+    hint: "%",
+    unitOptions: ["%", "L/L"],
+    referenceHint: "36–50 %",
+  },
+  mcv: {
+    label: "Mean corpuscular volume",
+    short: "MCV",
+    hint: "fL",
+    unitOptions: ["fL"],
+    referenceHint: "80–100 fL",
+  },
+  mch: {
+    label: "Mean corpuscular haemoglobin",
+    short: "MCH",
+    hint: "pg",
+    unitOptions: ["pg"],
+    referenceHint: "27–33 pg",
+  },
   mchc: {
     label: "Mean corpuscular haemoglobin concentration",
     short: "MCHC",
     hint: "g/dL",
+    unitOptions: ["g/dL", "%"],
+    referenceHint: "32–36 g/dL",
   },
-  rdw: { label: "Red cell distribution width", short: "RDW", hint: "%" },
-  tlc: { label: "Total leucocyte count", short: "TLC", hint: "/cumm" },
+  rdw: {
+    label: "Red cell distribution width",
+    short: "RDW",
+    hint: "%",
+    unitOptions: ["%", "fL"],
+    referenceHint: "11.5–14.5 %",
+  },
+  tlc: {
+    label: "Total leucocyte count",
+    short: "TLC",
+    hint: "/cumm",
+    unitOptions: ["/cumm", "cells/µL", "10^3/µL", "10^9/L"],
+    referenceHint: "4,000–11,000 /cumm",
+  },
   platelet_count: {
     label: "Platelet count",
     short: "Platelets",
     hint: "/cumm",
+    unitOptions: ["/cumm", "10^3/µL", "10^9/L", "lakhs/cumm"],
+    referenceHint: "150,000–450,000 /cumm",
   },
 }
 
@@ -121,6 +170,23 @@ export type Severity =
   | "severe"
   | "not_evaluated"
 
+export interface ShapContribution {
+  parameter: string
+  label: string
+  impact: number
+  direction: "risk_up" | "risk_down"
+  value_display: string
+}
+
+export interface MlPatternAnalysis {
+  label: string
+  probability: number
+  uncertainty_band: [number, number]
+  anomaly_status: "normal" | "unusual"
+  anomaly_reason?: string
+  model_name: string
+}
+
 export interface ScreeningResult {
   status: "screening_complete" | "demo"
   severity: Severity
@@ -128,6 +194,29 @@ export interface ScreeningResult {
   reference_cutoff_g_dl: number | null
   message: string
   demo?: boolean
+  who_rule_note?: string
+  ml_pattern?: MlPatternAnalysis
+  shap_contributions?: ShapContribution[]
+  plain_language_summary?: string
+  clinical_flags?: string[]
+}
+
+export interface ClinicianCaseRecord {
+  id: string
+  label: string
+  timestamp: string
+  sourceType: "ocr_upload" | "manual_entry" | "sample"
+  isSessionRecord?: boolean
+  reviewStatus: "pending" | "reviewed"
+  patient: PatientDetails
+  values: ConfirmedValues
+  screening: ScreeningResult
+  notes: string
+  history: Array<{
+    date: string
+    hb: number
+    mcv: number
+  }>
 }
 
 export function isAmbiguous(
@@ -153,6 +242,7 @@ export const FLAG_LABELS: Record<string, string> = {
 export const WARNING_LABELS: Record<string, string> = {
   low_confidence: "Some values were read with low confidence.",
   unit_missing: "A unit could not be read and needs confirming.",
+  unit_not_found: "A unit could not be read and needs confirming.",
   missing_parameter: "Some parameters were not found in the report.",
   ambiguous_parameter: "A parameter appears more than once.",
   confidence_missing: "A confidence score was unavailable.",

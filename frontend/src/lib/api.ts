@@ -4,7 +4,7 @@ import type {
   PatientDetails,
   ScreeningResult,
 } from "../types/ocr"
-import { mockOcrResult, mockScreeningResult } from "./mock"
+import { mockOcrResult, mockScreeningResult, type DemoPreset } from "./mock"
 
 const API_BASE = (import.meta.env.VITE_API_BASE_URL ?? "").replace(/\/+$/, "")
 
@@ -51,10 +51,13 @@ function errorMessage(payload: unknown, fallback: string): string {
 /**
  * POST /ocr/extract — uploads the report and returns the parsed parameters.
  */
-export async function extractReport(file: File): Promise<OcrResult> {
+export async function extractReport(
+  file: File,
+  preset: DemoPreset = "standard",
+): Promise<OcrResult> {
   if (isMockMode) {
-    await delay(1100)
-    return mockOcrResult(file.name)
+    await delay(900)
+    return mockOcrResult(file.name, preset)
   }
 
   const body = new FormData()
@@ -90,7 +93,7 @@ export async function runScreening(
   patient: PatientDetails,
 ): Promise<ScreeningResult> {
   if (isMockMode) {
-    await delay(900)
+    await delay(750)
     return mockScreeningResult(values, patient)
   }
 
